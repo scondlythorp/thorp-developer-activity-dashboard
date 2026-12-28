@@ -4,16 +4,22 @@ import { theme, mixins, Main } from '../styles';
 const { colors, fontSizes } = theme;
 
 const LOGIN_URI =
-  process.env.NODE_ENV !== 'production'
-    ? 'http://localhost:8888/login'
-    : 'https://spotify-profile.herokuapp.com/login';
+  process.env.REACT_APP_LOGIN_URI ||
+  (process.env.NODE_ENV !== 'production' ? 'http://localhost:8888/login' : '/login');
 
 const Login = styled(Main)`
   ${mixins.flexCenter};
   flex-direction: column;
   min-height: 100vh;
+  text-align: center;
   h1 {
     font-size: ${fontSizes.xxl};
+    margin-bottom: 12px;
+  }
+  p {
+    color: ${colors.lightGrey};
+    max-width: 480px;
+    margin: 0 auto 12px;
   }
 `;
 const LoginButton = styled.a`
@@ -36,7 +42,8 @@ const LoginButton = styled.a`
 
 const LoginScreen = () => (
   <Login>
-    <h1>Spotify Profile</h1>
+    <h1>Thorp Developer Activity Dashboard</h1>
+    <p>Connect your Spotify account to visualize top tracks, artists, audio features, and playlists.</p>
     <LoginButton href={LOGIN_URI}>Log in to Spotify</LoginButton>
   </Login>
 );

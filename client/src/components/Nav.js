@@ -173,7 +173,7 @@ const Nav = () => (
     </Menu>
     <Github>
       <a
-        href="https://github.com/bchiang7/spotify-profile"
+        href="https://github.com/scondlythorp/thorp-developer-activity-dashboard"
         target="_blank"
         rel="noopener noreferrer">
         <IconGithub />

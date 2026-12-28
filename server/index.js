@@ -78,10 +78,16 @@ if (cluster.isMaster) {
     .use(express.static(path.resolve(__dirname, '../client/build')));
 
   app.get('/', function (req, res) {
-    res.render(path.resolve(__dirname, '../client/build/index.html'));
+    res.sendFile(path.resolve(__dirname, '../client/build/index.html'));
   });
 
   app.get('/login', function (req, res) {
+    if (!CLIENT_ID || !CLIENT_SECRET) {
+      return res.status(503).json({
+        error: 'spotify_credentials_missing',
+        message: 'Set CLIENT_ID and CLIENT_SECRET in .env to enable Spotify OAuth login.',
+      });
+    }
     const state = generateRandomString(16);
     res.cookie(stateKey, state);
 
@@ -120,7 +126,7 @@ if (cluster.isMaster) {
           grant_type: 'authorization_code',
         },
         headers: {
-          Authorization: `Basic ${new Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString(
+          Authorization: `Basic ${Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString(
             'base64',
           )}`,
         },
@@ -152,7 +158,7 @@ if (cluster.isMaster) {
     const authOptions = {
       url: 'https://accounts.spotify.com/api/token',
       headers: {
-        Authorization: `Basic ${new Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString(
+        Authorization: `Basic ${Buffer.from(`${CLIENT_ID}:${CLIENT_SECRET}`).toString(
           'base64',
         )}`,
       },

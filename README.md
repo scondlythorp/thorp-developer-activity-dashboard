@@ -1,46 +1,58 @@
-# Spotify Profile
+# Thorp Developer Activity Dashboard
 
-> A web app for visualizing personalized Spotify data
+> A personalized Spotify listening analytics dashboard powered by the Spotify Web API, React, and Express.
 
-Built with a bunch of things, but to name a few:
+Customized and maintained by **scondlythorp** based on [spotify-profile](https://github.com/bchiang7/spotify-profile) by Brittany Chiang (ISC License).
 
-- [Spotify Web API](https://developer.spotify.com/documentation/web-api/)
-- [Create React App](https://github.com/facebook/create-react-app)
-- [Express](https://expressjs.com/)
-- [Reach Router](https://reach.tech/router)
-- [Styled Components](https://www.styled-components.com/)
+## Attribution & Modifications
 
-## Setup
+- **Original project:** [`bchiang7/spotify-profile`](https://github.com/bchiang7/spotify-profile) (author: Brittany Chiang, ISC License)
+- **Customizations in this repository:**
+  - Rebranded UI metadata, manifest, and login screen to **Thorp Developer Activity Dashboard**.
+  - Updated local `.env.example` defaults and replaced hardcoded production login URL with `REACT_APP_LOGIN_URI` env var support.
+  - Added graceful handling on `/login` when Spotify credentials are not yet configured.
+  - Replaced deprecated `new Buffer.from(...)` calls with `Buffer.from(...)` and fixed `App.test.js` import path.
+  - Converted relative favicon/OG asset paths in `client/public/index.html` to `%PUBLIC_URL%`.
 
-1. [Register a Spotify App](https://developer.spotify.com/dashboard/applications) and add `http://localhost:8888/callback` as a Redirect URI in the app settings
-1. Create an `.env` file in the root of the project based on `.env.example`
-1. `nvm use`
-1. `yarn && yarn client:install`
-1. `yarn dev`
+## Tech Stack
 
-## Deploying to Heroku
+- **Frontend:** Create React App (`react-scripts`), React 16, Reach Router, Styled Components, Chart.js
+- **Backend:** Node.js, Express, Spotify Web API OAuth Authorization Code Flow
 
-1. Create new heroku app
+## Local Setup
 
-   ```bash
-   heroku create app-name
-   ```
-
-2. Set Heroku environment variables
+1. [Register a Spotify App](https://developer.spotify.com/dashboard/applications) and add `http://localhost:8888/callback` as a Redirect URI.
+2. Copy `.env.example` to `.env` in the repository root and fill in `CLIENT_ID` and `CLIENT_SECRET`:
 
    ```bash
-   heroku config:set CLIENT_ID=XXXXX
-   heroku config:set CLIENT_SECRET=XXXXX
-   heroku config:set REDIRECT_URI=https://app-name.herokuapp.com/callback
-   heroku config:set FRONTEND_URI=https://app-name.herokuapp.com
+   cp .env.example .env
    ```
 
-3. Push to Heroku
+3. Install dependencies:
 
    ```bash
-   git push heroku master
+   npm install --legacy-peer-deps
+   cd client && npm install --legacy-peer-deps
    ```
 
-4. Add `http://app-name.herokuapp.com/callback` as a Redirect URI in the spotify application settings
+4. Run the app (on Node.js 17+, webpack 4 requires `--openssl-legacy-provider` for the React client):
 
-5. Once the app is live on Heroku, hitting http://app-name.herokuapp.com/login should be the same as hitting http://localhost:8888/login
+   ```bash
+   # Terminal 1 — Express OAuth backend (http://localhost:8888)
+   npm run server
+
+   # Terminal 2 — React client (http://localhost:3000)
+   cd client
+   NODE_OPTIONS=--openssl-legacy-provider npm start
+   ```
+
+   On Windows PowerShell:
+
+   ```powershell
+   $env:NODE_OPTIONS="--openssl-legacy-provider"; npm start
+   ```
+
+## Notes
+
+- Without Spotify API credentials in `.env`, the React login screen loads at `http://localhost:3000`, and `/login` returns a clear JSON notice instead of redirecting with an undefined client ID.
+- Never commit `.env` or API secrets.
